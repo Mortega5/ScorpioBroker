@@ -1479,6 +1479,9 @@ public class QQueryTerm implements Serializable {
 		} else if (operator.equals(NGSIConstants.QUERY_UNEQUAL)) {
 			operatorTBU = "==";
 			not = true;
+		} else if (operator.equals(NGSIConstants.QUERY_NOT)) {
+			not = true;
+			operatorTBU = "==";
 		} else {
 			operatorTBU = operator;
 		}
@@ -1505,6 +1508,9 @@ public class QQueryTerm implements Serializable {
 		}
 
 		if (operant == null || operant.isEmpty() || not) {
+			if (not && (operant == null || operant.isEmpty())) {
+				result.append("NOT (");
+			}
 			result.append(jsonbPathExistsBase);
 			existenceCheck(jsonPathBaseBuilder, jsonPathBase, complexSplitted, complexPart, datasetIdPath);
 			result.append('$');
@@ -1513,6 +1519,9 @@ public class QQueryTerm implements Serializable {
 			tuple.addString(jsonPathBaseBuilder.toString());
 			// result.append(')');
 			if (operant == null || operant.isEmpty()) {
+				if (not) {
+					result.append(")");
+				}
 				return dollar;
 			}
 			jsonPathBaseBuilder.setLength(0);

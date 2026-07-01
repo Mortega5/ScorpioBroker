@@ -271,6 +271,7 @@ public interface NGSIConstants {
 	public final static String QUERY_LESS = "<";
 	public final static String QUERY_PATTERNOP = "~=";
 	public final static String QUERY_NOTPATTERNOP = "!~=";
+	public final static String QUERY_NOT = "!";
 	// public final static String CHECK_QUERY_STRING_URI = "/";
 
 	public static final String ALLOWED_IN_DEFAULT_DATE_FORMAT = "yyyy-MM-dd'T'HH:mm:ss[.SSSSSS][.SSSSS][.SSSS][.SSS][.SS][.S]'Z'";

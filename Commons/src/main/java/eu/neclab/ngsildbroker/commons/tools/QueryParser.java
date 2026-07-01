@@ -71,7 +71,10 @@ public class QueryParser {
 			} else if (b == ';') {
 				QQueryTerm next = new QQueryTerm(context);
 				current.setOperant(operant);
-
+				if (!operator.toString().isEmpty()) {
+					current.setOperator(operator.toString());
+					operator = new StringBuilder();
+				}
 				current.setNext(next);
 				current.setNextAnd(true);
 				if (!attribName.isEmpty()) {
@@ -88,7 +91,10 @@ public class QueryParser {
 			} else if (b == '|') {
 				QQueryTerm next = new QQueryTerm(context);
 				current.setOperant(operant);
-
+				if (!operator.toString().isEmpty()) {
+					current.setOperator(operator.toString());
+					operator = new StringBuilder();
+				}
 				current.setNext(next);
 				current.setNextAnd(false);
 				if (!attribName.isEmpty()) {
@@ -103,7 +109,15 @@ public class QueryParser {
 
 			} else if (b == ')') {
 				current.setOperant(operant);
-
+				if (!operator.toString().isEmpty()) {
+					current.setOperator(operator.toString());
+					operator = new StringBuilder();
+				}
+				if (!attribName.isEmpty()) {
+					current.setAttribute(attribName);
+					root.addAttrib(attribName);
+					attribName = "";
+				}
 				current = current.getParent();
 				readingAttrib = true;
 				readingOperant = false;
@@ -118,11 +132,15 @@ public class QueryParser {
 				readingLinkedQ = false;
 			} else if ((b == '!' || b == '=' || b == '<' || b == '>' || b == '~') && !readingOperant) {
 				operator.append(b);
-				readingAttrib = false;
-				if (!attribName.isEmpty()) {
-					current.setAttribute(attribName);
-					root.addAttrib(attribName);
-					attribName = "";
+				if (b == '!' && attribName.isEmpty()) {
+					// prefix ! for non-existence check (e.g. !attr) — keep reading attribute
+				} else {
+					readingAttrib = false;
+					if (!attribName.isEmpty()) {
+						current.setAttribute(attribName);
+						root.addAttrib(attribName);
+						attribName = "";
+					}
 				}
 			} else if (b == '{') {
 				currentJoinLevel++;
@@ -167,6 +185,9 @@ public class QueryParser {
 		}
 		if (readingAttrib) {
 			current.setAttribute(attribName);
+		}
+		if (!operator.toString().isEmpty()) {
+			current.setOperator(operator.toString());
 		}
 		if (!operant.isEmpty()) {
 			current.setOperant(operant);
